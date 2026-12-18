@@ -82,6 +82,54 @@
     .scroll-slim::-webkit-scrollbar-track { background: transparent; }
     .drag-over { outline: 2px dashed var(--ink); outline-offset: -2px; background: #dfe5d5 !important; }
     .pitch-divider { cursor: ns-resize; }
+    /* Smooth Sidebar & Arrow Animations */
+    #leftSidebar, #rightSidebar {
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #leftArrowIcon, #rightArrowIcon {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* Ruler Hide/Show Microanimation */
+    #rulerCorner, #rulerTop, #rulerLeft {
+      transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #canvasViewport {
+      transition: top 0.2s cubic-bezier(0.22, 1, 0.36, 1), left 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ruler-hidden {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    #rulerTop.ruler-hidden { transform: translateY(-6px); }
+    #rulerLeft.ruler-hidden { transform: translateX(-6px); }
+    #rulerCorner.ruler-hidden { transform: scale(0.7); }
+    /* Popup & Radial Menu Microanimations */
+    @keyframes modalBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes modalCardIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes radialPopIn {
+      from { opacity: 0; transform: scale(0.55); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .modal-anim:not(.hidden) {
+      animation: modalBackdropIn 0.18s ease-out both;
+    }
+    .modal-anim:not(.hidden) > div {
+      animation: modalCardIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .radial-item {
+      animation: radialPopIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.12s, color 0.12s;
+    }
+    .radial-item:hover {
+      transform: scale(1.1);
+      z-index: 5;
+    }
   </style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
@@ -105,9 +153,9 @@
         <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="10" rx="1"/><path d="M6 7v4M10 7v3M14 7v4M18 7v3"/></svg>
         <span>Ruler (Shift+R)</span>
       </button>
-      <button id="btnSymbolChart" class="hdr-btn px-2.5 py-1 text-[11px] font-medium inline-flex items-center gap-1.5" title="Open symbol chart">
+      <button id="btnSymbolChart" class="hdr-btn px-2.5 py-1 text-[11px] font-medium inline-flex items-center gap-1.5" title="Show/hide symbol chart (Shift+C)">
         <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></svg>
-        <span>Symbol chart</span>
+        <span>Chart (Shift+C)</span>
       </button>
       <div class="w-px h-5 bg-[#f1f4ec]/25 mx-0.5"></div>
       <button id="btnUndo" class="hdr-btn px-2.5 py-1 text-[11px] disabled:opacity-35 inline-flex items-center gap-1.5" title="Undo (Ctrl+Z)">
@@ -456,7 +504,7 @@
   <div id="toast" class="fixed bottom-9 left-1/2 -translate-x-1/2 px-3 py-1.5 bg-[#1c1f1a] text-[#f1f4ec] text-[11px] rounded-full opacity-0 pointer-events-none transition-opacity z-50"></div>
 
   <!-- Symbol Chart Modal -->
-  <div id="chartModal" class="hidden fixed inset-0 bg-[#1c1f1a]/50 z-50 flex items-center justify-center p-4">
+  <div id="chartModal" class="hidden modal-anim fixed inset-0 bg-[#1c1f1a]/50 z-50 flex items-center justify-center p-4">
     <div class="bg-[#f1f4ec] border border-[#1c1f1a] rounded-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden">
       <div class="px-4 py-3 border-b border-[#1c1f1a] flex items-center justify-between">
         <div class="font-bold text-xs uppercase tracking-wider">Climbing topo symbol chart</div>
@@ -467,7 +515,7 @@
   </div>
 
   <!-- Edit Route Modal -->
-  <div id="editRouteModal" class="hidden fixed inset-0 bg-[#1c1f1a]/50 z-50 flex items-center justify-center p-4">
+  <div id="editRouteModal" class="hidden modal-anim fixed inset-0 bg-[#1c1f1a]/50 z-50 flex items-center justify-center p-4">
     <div class="bg-[#f1f4ec] border border-[#1c1f1a] rounded-2xl w-full max-w-md overflow-hidden">
       <div class="px-4 py-3 border-b border-[#1c1f1a] flex items-center justify-between">
         <div class="font-bold text-xs uppercase tracking-wider">Edit route</div>
@@ -501,7 +549,7 @@
   </div>
 
   <!-- Export Canvas Selection Modal -->
-  <div id="exportModal" class="hidden fixed inset-0 bg-[#1c1f1a]/50 z-50 flex items-center justify-center p-4">
+  <div id="exportModal" class="hidden modal-anim fixed inset-0 bg-[#1c1f1a]/50 z-50 flex items-center justify-center p-4">
     <div class="bg-[#f1f4ec] border border-[#1c1f1a] rounded-2xl w-full max-w-md overflow-hidden">
       <div class="px-4 py-3 border-b border-[#1c1f1a] flex items-center justify-between">
         <div id="exportModalTitle" class="font-bold text-xs uppercase tracking-wider">Export</div>
@@ -522,9 +570,9 @@
   </div>
 
   <!-- Circular Stamp Selector (Shift+S) -->
-  <div id="radialModal" class="hidden fixed inset-0 bg-[#1c1f1a]/45 z-50 flex items-center justify-center p-4">
+  <div id="radialModal" class="hidden modal-anim fixed inset-0 bg-[#1c1f1a]/45 z-50 flex items-center justify-center p-4">
     <div id="radialRing" class="relative w-[720px] h-[720px] max-w-[96vw] max-h-[96vw] flex items-center justify-center">
-      <button id="btnCloseRadial" type="button" class="z-10 w-24 h-24 rounded-full border border-[#1c1f1a] bg-[#e8ece1] hover:bg-[#1c1f1a] hover:text-[#f1f4ec] flex flex-col items-center justify-center gap-0.5 transition-colors" title="Close circular menu (Esc)">
+      <button id="btnCloseRadial" type="button" class="z-10 w-24 h-24 rounded-full border border-[#1c1f1a] bg-[#e8ece1] hover:bg-[#1c1f1a] hover:text-[#f1f4ec] flex flex-col items-center justify-center gap-0.5 transition-all duration-150 hover:scale-105" title="Close circular menu (Esc)">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         <span class="text-[10px] font-bold uppercase tracking-wider">Close</span>
         <span class="text-[8px] opacity-70">Esc</span>
@@ -857,12 +905,36 @@
           g.appendChild(sg);
         }
       } else if (obj.type === 'label') {
+        const fs = obj.size || 13;
+        const txt = (obj.text || '').trim() || 'Label';
+        const padX = 10;
+        const h = fs + 10;
+        const estW = Math.max(28, txt.length * (fs * 0.62) + padX * 2);
+        const rx = h / 2;
+        const fillCol = obj.color || '#dc2626';
+        g.appendChild(svgElCreate('rect', {
+          x: obj.x - estW / 2,
+          y: obj.y - h / 2,
+          width: estW,
+          height: h,
+          rx,
+          ry: rx,
+          fill: fillCol,
+          stroke: '#ffffff',
+          'stroke-width': 1.5,
+          cursor: 'move'
+        }));
         const t = svgElCreate('text', {
-          x: obj.x, y: obj.y, fill: obj.color || '#1c1f1a',
+          x: obj.x,
+          y: obj.y + fs * 0.34,
+          'text-anchor': 'middle',
+          fill: '#ffffff',
           'font-family': 'JetBrains Mono, monospace',
-          'font-size': obj.size || 14, 'font-weight': '600'
+          'font-size': fs,
+          'font-weight': '700',
+          style: 'pointer-events: none; user-select: none;'
         });
-        t.textContent = obj.text || '';
+        t.textContent = txt;
         g.appendChild(t);
       }
       if (!isGhost && (obj.id === state.selectedId || state.selectedIds.has(obj.id))) {
@@ -973,9 +1045,11 @@
         const r = (obj.size || 30) / 2;
         return { x1: obj.x - r, y1: obj.y - r, x2: obj.x + r, y2: obj.y + r };
       }
-      const fs = obj.size || 14;
-      const w = (obj.text ? obj.text.length : 1) * fs * 0.6;
-      return { x1: obj.x, y1: obj.y - fs, x2: obj.x + w, y2: obj.y + 4 };
+      const fs = obj.size || 13;
+      const padX = 10;
+      const h = fs + 10;
+      const w = Math.max(28, ((obj.text || '').length) * (fs * 0.62) + padX * 2);
+      return { x1: obj.x - w / 2, y1: obj.y - h / 2, x2: obj.x + w / 2, y2: obj.y + h / 2 };
     }
 
     function rectsIntersect(a, b) {
@@ -1051,9 +1125,9 @@
       if (!rTop || !rLeft || !rCorner || !viewport) return;
 
       const show = !!state.showRuler;
-      rTop.classList.toggle('hidden', !show);
-      rLeft.classList.toggle('hidden', !show);
-      rCorner.classList.toggle('hidden', !show);
+      rTop.classList.toggle('ruler-hidden', !show);
+      rLeft.classList.toggle('ruler-hidden', !show);
+      rCorner.classList.toggle('ruler-hidden', !show);
       viewport.style.top = show ? '20px' : '0px';
       viewport.style.left = show ? '20px' : '0px';
       if (!show) return;
@@ -1513,6 +1587,76 @@
     document.getElementById('tabBtnRoutes').onclick = () => switchRightTab('routes');
     document.getElementById('tabBtnMultipitch').onclick = () => switchRightTab('multipitch');
 
+    // Sidebar Minimize / Expand Arrows & Rail Buttons
+    let leftCollapsed = false;
+    let leftSavedW = 280;
+    function setLeftCollapsed(collapsed) {
+      leftCollapsed = collapsed;
+      const aside = document.getElementById('leftSidebar');
+      const content = document.getElementById('leftContent');
+      const rail = document.getElementById('leftRail');
+      const title = document.getElementById('leftSidebarTitle');
+      const arrow = document.getElementById('leftArrowIcon');
+      if (collapsed) {
+        if (aside.offsetWidth > 60) leftSavedW = aside.offsetWidth;
+        aside.style.width = '48px';
+        content.classList.add('hidden');
+        rail.classList.remove('hidden');
+        title.classList.add('hidden');
+        arrow.style.transform = 'rotate(180deg)';
+      } else {
+        aside.style.width = `${leftSavedW}px`;
+        content.classList.remove('hidden');
+        rail.classList.add('hidden');
+        title.classList.remove('hidden');
+        arrow.style.transform = '';
+      }
+      requestAnimationFrame(() => { renderRulers(); renderMinimap(); });
+      setTimeout(() => { renderRulers(); renderMinimap(); }, 300);
+    }
+    document.getElementById('btnToggleLeft').onclick = () => setLeftCollapsed(!leftCollapsed);
+    document.querySelectorAll('[data-rail-expand="left"]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setLeftCollapsed(false);
+        const target = document.getElementById(btn.dataset.railTarget);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    let rightCollapsed = false;
+    let rightSavedW = 290;
+    function setRightCollapsed(collapsed) {
+      rightCollapsed = collapsed;
+      const aside = document.getElementById('rightSidebar');
+      const content = document.getElementById('rightContent');
+      const rail = document.getElementById('rightRail');
+      const title = document.getElementById('rightSidebarTitle');
+      const arrow = document.getElementById('rightArrowIcon');
+      if (collapsed) {
+        if (aside.offsetWidth > 60) rightSavedW = aside.offsetWidth;
+        aside.style.width = '48px';
+        content.classList.add('hidden');
+        rail.classList.remove('hidden');
+        title.classList.add('hidden');
+        arrow.style.transform = 'rotate(180deg)';
+      } else {
+        aside.style.width = `${rightSavedW}px`;
+        content.classList.remove('hidden');
+        rail.classList.add('hidden');
+        title.classList.remove('hidden');
+        arrow.style.transform = '';
+      }
+      requestAnimationFrame(() => { renderRulers(); renderMinimap(); });
+      setTimeout(() => { renderRulers(); renderMinimap(); }, 300);
+    }
+    document.getElementById('btnToggleRight').onclick = () => setRightCollapsed(!rightCollapsed);
+    document.querySelectorAll('[data-right-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setRightCollapsed(false);
+        switchRightTab(btn.dataset.rightTab);
+      });
+    });
+
     // Canvas Pointer Events
     svgEl.addEventListener('pointerenter', () => { state.pointerOver = true; renderPreview(); });
     svgEl.addEventListener('pointerleave', () => { state.pointerOver = false; renderPreview(); });
@@ -1603,166 +1747,139 @@
         });
         pushHistory(); renderDrawings();
       } else if (state.tool === 'label') {
-        const txt = prompt('Enter label text:');
-        if (txt && txt.trim()) {
-          cur().objects.push({
-            id: nextId('lb'), type: 'label', x: pt.x, y: pt.y,
-            text: txt.trim(), size: 14, color: state.color
-          });
-          pushHistory(); renderDrawings();
+        const hitLabel = e.target.closest('[data-id]');
+        if (hitLabel && hitLabel.dataset.id) {
+          const obj = cur().objects.find(o => o.id === hitLabel.dataset.id);
+          if (obj && obj.type === 'label') {
+            return;
+          }
         }
+        openInlineLabelEditor(pt.x, pt.y, null);
       }
     });
 
     svgEl.addEventListener('pointermove', e => {
       const pt = getSvgPoint(e);
       state.pointerSvg = pt;
-      const c = cur();
-      if (state.isDraggingPitchIdx >= 0) {
-        const i = state.isDraggingPitchIdx;
-        const barTop = c.margin;
-        const barBot = c.h - c.margin;
-        const usableH = Math.max(40, barBot - barTop);
+
+      if (state.isDraggingPitchIdx !== -1) {
+        const c = cur();
+        const idx = state.isDraggingPitchIdx;
+        const topY = c.margin;
+        const botY = c.h - c.margin;
+        const usableH = Math.max(40, botY - topY);
         const totalM = c.pitches.reduce((s, p) => s + Math.max(1, Number(p.length) || 1), 0);
-        let belowM = 0;
-        for (let k = 0; k < i; k++) belowM += Math.max(1, Number(c.pitches[k].length) || 1);
-        const pairM = Math.max(2, (Number(c.pitches[i].length) || 1) + (Number(c.pitches[i + 1].length) || 1));
-        const targetBelowM = ((barBot - pt.y) / usableH) * totalM;
-        const newLenI = Math.max(1, Math.min(pairM - 1, Math.round(targetBelowM - belowM)));
-        c.pitches[i].length = newLenI;
-        c.pitches[i + 1].length = pairM - newLenI;
-        renderPitchBar(); renderPitchList();
+        if (idx >= 0 && idx < c.pitches.length - 1) {
+          const pLow = c.pitches[idx];
+          const pHigh = c.pitches[idx + 1];
+          const sumPair = Math.max(2, Number(pLow.length) + Number(pHigh.length));
+          let yBelow = botY;
+          for (let i = 0; i < idx; i++) {
+            yBelow -= (Math.max(1, Number(c.pitches[i].length) || 1) / totalM) * usableH;
+          }
+          const newLowH = Math.max(12, Math.min((sumPair / totalM) * usableH - 12, yBelow - pt.y));
+          const newLowLen = Math.max(1, Math.round((newLowH / usableH) * totalM));
+          const newHighLen = Math.max(1, sumPair - newLowLen);
+          pLow.length = newLowLen;
+          pHigh.length = newHighLen;
+          renderPitchBar();
+          renderPitchList();
+        }
         return;
       }
+
+      if (state.isDraggingObj) {
+        const dx = pt.x - state.dragObjOffset.x;
+        const dy = pt.y - state.dragObjOffset.y;
+        const c = cur();
+        c.objects.forEach(obj => {
+          if (obj.id === state.selectedId || state.selectedIds.has(obj.id)) {
+            if (obj.points && obj.points.length) {
+              obj.points.forEach(p => { p.x += dx; p.y += dy; });
+            } else {
+              obj.x += dx;
+              obj.y += dy;
+            }
+          }
+        });
+        state.dragObjOffset = { x: pt.x, y: pt.y };
+        renderDrawings();
+        return;
+      }
+
+      if (state.isDraggingBg && cur().bg && !cur().bg.locked) {
+        cur().bg.x = pt.x - state.dragBgStart.x;
+        cur().bg.y = pt.y - state.dragBgStart.y;
+        renderBackground();
+        renderMinimap();
+        return;
+      }
+
       if (state.isMarquee) {
         state.marqueeCurrent = pt;
         renderPreview();
         return;
       }
-      if (state.isDraggingBg && c.bg) {
-        let nx = pt.x - state.dragBgStart.x;
-        let ny = pt.y - state.dragBgStart.y;
-        state.snapGuides.x = Math.abs(nx - c.w / 2) < 12;
-        state.snapGuides.y = Math.abs(ny - c.h / 2) < 12;
-        if (state.snapGuides.x) nx = c.w / 2;
-        if (state.snapGuides.y) ny = c.h / 2;
-        c.bg.x = nx; c.bg.y = ny;
-        renderBackground(); renderMargin();
-        return;
-      }
-      if (state.isDraggingObj && state.selectedIds.size > 0) {
-        const dx = pt.x - state.dragObjOffset.x;
-        const dy = pt.y - state.dragObjOffset.y;
-        state.dragObjOffset = pt;
-        c.objects.forEach(obj => {
-          if (!state.selectedIds.has(obj.id)) return;
-          if (obj.points) obj.points.forEach(p => { p.x += dx; p.y += dy; });
-          else { obj.x += dx; obj.y += dy; }
-        });
-        if (state.selectedBg && c.bg && !c.bg.locked) {
-          c.bg.x += dx;
-          c.bg.y += dy;
-          renderBackground();
-        }
-        renderDrawings();
-        return;
-      }
-      if (state.isDraggingBg && c.bg) {
-        let nx = pt.x - state.dragBgStart.x;
-        let ny = pt.y - state.dragBgStart.y;
-        state.snapGuides.x = Math.abs(nx - c.w / 2) < 12;
-        state.snapGuides.y = Math.abs(ny - c.h / 2) < 12;
-        if (state.snapGuides.x) nx = c.w / 2;
-        if (state.snapGuides.y) ny = c.h / 2;
-        c.bg.x = nx; c.bg.y = ny;
-        renderBackground(); renderMargin();
-        return;
-      }
-      if (state.isDraggingObj && state.selectedId) {
-        const dx = pt.x - state.dragObjOffset.x;
-        const dy = pt.y - state.dragObjOffset.y;
-        state.dragObjOffset = pt;
-        const obj = c.objects.find(o => o.id === state.selectedId);
-        if (obj) {
-          if (obj.points) obj.points.forEach(p => { p.x += dx; p.y += dy; });
-          else { obj.x += dx; obj.y += dy; }
-          renderDrawings();
-        }
-        return;
-      }
+
       if (state.isDrawing) {
-        if (state.tool === 'freehand') state.draftPoints.push(pt);
-        else if (state.tool === 'line' || state.tool === 'polyline') state.draftPoints[state.draftPoints.length - 1] = pt;
+        if (state.tool === 'freehand') {
+          state.draftPoints.push(pt);
+        } else if (state.tool === 'line' || state.tool === 'polyline') {
+          state.draftPoints[state.draftPoints.length - 1] = pt;
+        }
+        renderPreview();
+        return;
       }
-      renderPreview();
+
+      if (state.tool === 'stamp' && state.pointerOver) {
+        renderPreview();
+      }
     });
+
     window.addEventListener('pointerup', () => {
+      if (state.isDraggingPitchIdx !== -1) {
+        state.isDraggingPitchIdx = -1;
+        return;
+      }
+      if (state.isDraggingObj) {
+        state.isDraggingObj = false;
+        pushHistory();
+        return;
+      }
+      if (state.isDraggingBg) {
+        state.isDraggingBg = false;
+        return;
+      }
       if (state.isMarquee) {
         const x1 = Math.min(state.marqueeStart.x, state.marqueeCurrent.x);
         const y1 = Math.min(state.marqueeStart.y, state.marqueeCurrent.y);
         const x2 = Math.max(state.marqueeStart.x, state.marqueeCurrent.x);
         const y2 = Math.max(state.marqueeStart.y, state.marqueeCurrent.y);
-        if (x2 - x1 > 4 || y2 - y1 > 4) {
+        if (x2 - x1 > 3 || y2 - y1 > 3) {
           const box = { x1, y1, x2, y2 };
-          const c = cur();
-          c.objects.forEach(obj => {
+          cur().objects.forEach(obj => {
             if (rectsIntersect(box, getObjectBounds(obj))) {
               state.selectedIds.add(obj.id);
+              state.selectedId = obj.id;
             }
           });
-          if (c.bg && !c.bg.locked) {
-            const w = c.bg.natW * (c.bg.scale / 100);
-            const h = c.bg.natH * (c.bg.scale / 100);
-            const bgBox = { x1: c.bg.x - w / 2, y1: c.bg.y - h / 2, x2: c.bg.x + w / 2, y2: c.bg.y + h / 2 };
-            if (rectsIntersect(box, bgBox)) state.selectedBg = true;
-          }
-          state.selectedId = state.selectedIds.size ? [...state.selectedIds][0] : null;
         }
         state.isMarquee = false;
         state.marqueeStart = null;
         state.marqueeCurrent = null;
-        renderBackground();
         renderDrawings();
         renderPreview();
-      }
-      if (state.isDraggingPitchIdx >= 0) { state.isDraggingPitchIdx = -1; }
-      if (state.isDraggingBg) {
-        state.isDraggingBg = false;
-        state.snapGuides = { x: false, y: false };
-        renderMargin();
-      }
-      if (state.isDraggingObj) {
-        state.isDraggingObj = false;
-        pushHistory();
+        return;
       }
       if (state.isDrawing && (state.tool === 'freehand' || state.tool === 'line')) {
         if (state.draftPoints.length >= 2) {
           cur().objects.push({
-            id: nextId('dr'), type: state.tool === 'line' ? 'line' : 'path',
-            style: state.lineStyle, color: state.color, width: state.strokeWidth, points: [...state.draftPoints]
-          });
-          pushHistory();
-        }
-        state.isDrawing = false; state.draftPoints = [];
-        renderDrawings(); renderPreview();
-      }
-    });
-
-    svgEl.addEventListener('dblclick', e => {
-      if (state.isDrawing && state.tool === 'polyline' && state.draftPoints.length >= 2) {
-        e.preventDefault();
-        // Remove duplicate trailing preview/click points
-        const pts = [...state.draftPoints];
-        pts.pop();
-        if (pts.length >= 2) {
-          const last = pts[pts.length - 1];
-          const prev = pts[pts.length - 2];
-          if (Math.hypot(last.x - prev.x, last.y - prev.y) < 3) pts.pop();
-        }
-        if (pts.length >= 2) {
-          cur().objects.push({
-            id: nextId('dr'), type: 'path',
-            style: state.lineStyle, color: state.color, width: state.strokeWidth, points: pts
+            id: nextId('dr'),
+            type: state.tool === 'line' ? 'line' : 'path',
+            style: state.lineStyle,
+            color: state.color,
+            width: state.strokeWidth,
+            points: [...state.draftPoints]
           });
           pushHistory();
         }
@@ -1773,32 +1890,92 @@
       }
     });
 
-    // Wheel: Stamp size / rotation OR Select zoom
-    svgEl.addEventListener('wheel', e => {
-      if (state.tool === 'stamp') {
-        e.preventDefault();
-        if (e.ctrlKey || e.metaKey) {
-          let r = state.stampRot + (e.deltaY > 0 ? 15 : -15);
-          if (r > 180) r = -180;
-          if (r < -180) r = 180;
-          state.stampRot = r;
-        } else {
-          state.stampSize = Math.max(18, Math.min(72, state.stampSize + (e.deltaY > 0 ? -2 : 2)));
-        }
-        updateSidebarPreview(); renderPreview();
-      } else if (state.tool === 'select' && (e.ctrlKey || e.metaKey)) {
-        e.preventDefault();
-        setZoom(state.zoom + (e.deltaY > 0 ? -0.1 : 0.1));
+    function openInlineLabelEditor(svgX, svgY, existingObj) {
+      const existing = document.getElementById('inlineLabelInput');
+      if (existing) {
+        if (existing._finish) existing._finish(true);
+        else if (existing.isConnected) existing.remove();
       }
-    }, { passive: false });
 
-    function setZoom(z) {
-      state.zoom = Math.max(0.4, Math.min(2.5, Math.round(z * 10) / 10));
-      canvasStage.style.transform = `scale(${state.zoom})`;
-      document.getElementById('zoomReadout').textContent = `${Math.round(state.zoom * 100)}%`;
+      const c = cur();
+      const input = document.createElement('input');
+      input.id = 'inlineLabelInput';
+      input.type = 'text';
+      input.value = existingObj ? (existingObj.text || '') : '';
+      input.placeholder = 'Type label...';
+      const fillCol = existingObj ? (existingObj.color || '#dc2626') : state.color;
+
+      input.style.position = 'absolute';
+      input.style.left = `${(svgX / c.w) * 100}%`;
+      input.style.top = `${(svgY / c.h) * 100}%`;
+      input.style.transform = 'translate(-50%, -50%)';
+      input.style.zIndex = '40';
+      input.style.padding = '3px 12px';
+      input.style.borderRadius = '9999px';
+      input.style.border = '1.5px solid #ffffff';
+      input.style.background = fillCol;
+      input.style.color = '#ffffff';
+      input.style.fontFamily = "'JetBrains Mono', monospace";
+      input.style.fontSize = '13px';
+      input.style.fontWeight = '700';
+      input.style.textAlign = 'center';
+      input.style.minWidth = '88px';
+      input.style.outline = '2px solid #1c1f1a';
+      input.style.boxShadow = '0 4px 12px rgba(0,0,0,0.25)';
+
+      let closed = false;
+      const finish = save => {
+        if (closed) return;
+        closed = true;
+        input.removeEventListener('blur', onBlur);
+        const val = input.value.trim();
+        if (input.isConnected) input.remove();
+        if (!save) {
+          if (existingObj) renderDrawings();
+          return;
+        }
+        if (existingObj) {
+          if (val) {
+            existingObj.text = val;
+            pushHistory();
+          } else {
+            c.objects = c.objects.filter(o => o.id !== existingObj.id);
+            pushHistory();
+          }
+          renderDrawings();
+        } else if (val) {
+          c.objects.push({
+            id: nextId('lb'),
+            type: 'label',
+            x: svgX,
+            y: svgY,
+            text: val,
+            size: 13,
+            color: state.color
+          });
+          pushHistory();
+          renderDrawings();
+        }
+      };
+
+      input.addEventListener('keydown', ev => {
+        ev.stopPropagation();
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          finish(true);
+        } else if (ev.key === 'Escape') {
+          ev.preventDefault();
+          finish(false);
+        }
+      });
+      const onBlur = () => finish(true);
+      input._finish = finish;
+      input.addEventListener('blur', onBlur);
+
+      canvasStage.appendChild(input);
       requestAnimationFrame(() => {
-        renderRulers();
-        renderMinimap();
+        input.focus();
+        input.select();
       });
     }
 
@@ -1835,6 +2012,23 @@
       e.currentTarget.classList.toggle('active', state.showRuler);
       renderRulers();
     };
+    function toggleChartModal() {
+      const m = document.getElementById('chartModal');
+      const opening = m.classList.contains('hidden');
+      m.classList.toggle('hidden', !opening);
+      document.getElementById('btnSymbolChart').classList.toggle('active', opening);
+    }
+    document.getElementById('btnSymbolChart').onclick = toggleChartModal;
+    document.getElementById('btnCloseChart').onclick = () => {
+      document.getElementById('chartModal').classList.add('hidden');
+      document.getElementById('btnSymbolChart').classList.remove('active');
+    };
+    document.getElementById('chartModal').addEventListener('click', e => {
+      if (e.target.id === 'chartModal') {
+        e.currentTarget.classList.add('hidden');
+        document.getElementById('btnSymbolChart').classList.remove('active');
+      }
+    });
     document.getElementById('btnExportSvg').onclick = () => openExportModal('svg');
     document.getElementById('btnExportPng').onclick = () => openExportModal('png');
     document.getElementById('btnExportPdf').onclick = () => openExportModal('pdf');
@@ -2336,9 +2530,10 @@
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `radial-item absolute w-[76px] h-[76px] rounded-full border border-[#1c1f1a] flex flex-col items-center justify-center gap-0.5 p-1 transition-colors ${state.stampId === sym.id ? 'bg-[#1c1f1a] text-[#f1f4ec]' : 'bg-[#f1f4ec] text-[#1c1f1a] hover:bg-[#dfe5d5]'}`;
+        btn.className = `radial-item absolute w-[76px] h-[76px] rounded-full border border-[#1c1f1a] flex flex-col items-center justify-center gap-0.5 p-1 ${state.stampId === sym.id ? 'bg-[#1c1f1a] text-[#f1f4ec]' : 'bg-[#f1f4ec] text-[#1c1f1a] hover:bg-[#dfe5d5]'}`;
         btn.style.left = `calc(50% + ${x}px - 38px)`;
         btn.style.top = `calc(50% + ${y}px - 38px)`;
+        btn.style.animationDelay = `${Math.min(i * 14, 220)}ms`;
         btn.innerHTML = `<svg viewBox="-20 -20 40 40" class="w-6 h-6 shrink-0">${sym.svg}</svg><span class="text-[8px] leading-tight text-center font-semibold truncate w-full px-1">${sym.label}</span>`;
         btn.onclick = () => {
           state.stampId = sym.id;
@@ -2396,6 +2591,7 @@
       if (e.shiftKey && k === 'g') { e.preventDefault(); document.getElementById('btnToggleGrid').click(); return; }
       if (e.shiftKey && k === 'r') { e.preventDefault(); document.getElementById('btnToggleRuler').click(); return; }
       if (e.shiftKey && k === 'm') { e.preventDefault(); document.getElementById('btnToggleMinimap').click(); return; }
+      if (e.shiftKey && k === 'c') { e.preventDefault(); toggleChartModal(); return; }
 
       if (!e.ctrlKey && !e.metaKey && !e.altKey) {
         if (k === 'q') { setTool('select'); showToast('Select (Q)'); }
@@ -2420,26 +2616,40 @@
             setTool('polyline');
             showToast('Polyline (E)');
           }
-        }
-        else if (k === 'a') { setTool('line'); showToast('Line (A)'); }
-        else if (k === 's') { setTool('stamp'); showToast('Stamp (S)'); }
-        else if (k === 'd') { setTool('label'); showToast('Label (D)'); }
-        else if (k === '1') { setLineStyle('visible'); showToast('Visible (1)'); }
-        else if (k === '2') { setLineStyle('solid'); showToast('Solid (2)'); }
-        else if (k === '3') { setLineStyle('obscured'); showToast('Obscured (3)'); }
-        else if (k === '4') { setLineStyle('variant'); showToast('Variant (4)'); }
-        else if (k === '5') { setLineStyle('wire'); showToast('Fixed wire rope (5)'); }
-        else if (e.key === 'Delete' || e.key === 'Backspace' || k === 'x') {
-          if (state.selectedIds.size > 0 || state.selectedId || state.selectedBg) {
+        } else if (k === 'a') {
+          setTool('line');
+          showToast('Line (A)');
+        } else if (k === 's') {
+          setTool('stamp');
+          showToast('Stamp (S)');
+        } else if (k === 'd') {
+          setTool('label');
+          showToast('Label (D)');
+        } else if (k === '1') {
+          setLineStyle('visible');
+          showToast('Visible (1)');
+        } else if (k === '2') {
+          setLineStyle('solid');
+          showToast('Solid (2)');
+        } else if (k === '3') {
+          setLineStyle('obscured');
+          showToast('Obscured (3)');
+        } else if (k === '4') {
+          setLineStyle('variant');
+          showToast('Variant (4)');
+        } else if (k === '5') {
+          setLineStyle('wire');
+          showToast('Fixed wire rope (5)');
+        } else if (e.key === 'Delete' || e.key === 'Backspace' || k === 'x') {
+          const hasObjSel = state.selectedIds.size > 0 || state.selectedId !== null;
+          if (hasObjSel || state.selectedBg) {
             e.preventDefault();
             const c = cur();
-            if (state.selectedIds.size > 0) {
-              c.objects = c.objects.filter(o => !state.selectedIds.has(o.id));
+            if (hasObjSel) {
+              const idsToDelete = new Set(state.selectedIds);
+              if (state.selectedId) idsToDelete.add(state.selectedId);
+              c.objects = c.objects.filter(o => !idsToDelete.has(o.id));
               state.selectedIds.clear();
-              state.selectedId = null;
-              pushHistory();
-            } else if (state.selectedId) {
-              c.objects = c.objects.filter(o => o.id !== state.selectedId);
               state.selectedId = null;
               pushHistory();
             }
@@ -2447,11 +2657,46 @@
               c.bg = null;
               state.selectedBg = false;
             }
-            renderBackground();
-            renderDrawings();
-            renderMinimap();
+            renderAll();
             showToast('Deleted selected');
           }
+        }
+      }
+    });
+
+    svgEl.addEventListener('dblclick', e => {
+      if (state.isDrawing && state.tool === 'polyline' && state.draftPoints.length >= 2) {
+        e.preventDefault();
+        // Remove duplicate trailing preview/click points
+        const pts = [...state.draftPoints];
+        pts.pop();
+        if (pts.length >= 2) {
+          const last = pts[pts.length - 1];
+          const prev = pts[pts.length - 2];
+          if (Math.hypot(last.x - prev.x, last.y - prev.y) < 3) pts.pop();
+        }
+        if (pts.length >= 2) {
+          cur().objects.push({
+            id: nextId('dr'), type: 'path',
+            style: state.lineStyle, color: state.color, width: state.strokeWidth, points: pts
+          });
+          pushHistory();
+        }
+        state.isDrawing = false;
+        state.draftPoints = [];
+        renderDrawings();
+        renderPreview();
+        return;
+      }
+
+      const hit = e.target.closest('[data-id]');
+      if (hit && hit.dataset.id) {
+        const obj = cur().objects.find(o => o.id === hit.dataset.id);
+        if (obj && obj.type === 'label') {
+          e.preventDefault();
+          e.stopPropagation();
+          state.isDraggingObj = false;
+          openInlineLabelEditor(obj.x, obj.y, obj);
         }
       }
     });
